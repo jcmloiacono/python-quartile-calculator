@@ -1,28 +1,42 @@
+"""Calculate quartiles using the median of each half of a data set."""
+
+import argparse
 import math
 
-numero = int(input())
-lista= list(map(int, input().split()))
 
-lista.sort()
-
-q1= (lista[1]+lista[2])//2
-q2= math.floor(numero//2)
-q3= (lista[-2]+lista[-3])//2
-
-print (q1)
-print (lista[q2])
-print (q3)
+def _median(sorted_values):
+    middle = len(sorted_values) // 2
+    if len(sorted_values) % 2:
+        return sorted_values[middle]
+    left, right = sorted_values[middle - 1:middle + 1]
+    total = left + right
+    return total / 2 if math.isfinite(total) else left / 2 + right / 2
 
 
-##### OTRA OPCION IMPORTANDO NUMPY ######
+def quartiles(values):
+    numbers = list(values)
+    if len(numbers) < 2:
+        raise ValueError('Provide at least two numbers.')
+    if not all(math.isfinite(value) for value in numbers):
+        raise ValueError('All values must be finite numbers.')
+    numbers.sort()
+    middle = len(numbers) // 2
+    lower = numbers[:middle]
+    upper = numbers[middle + len(numbers) % 2:]
+    return _median(lower), _median(numbers), _median(upper)
 
-import statistics as s
 
-n = input()
+def main():
+    parser = argparse.ArgumentParser(description='Calculate quartiles using the median-of-halves method.')
+    parser.add_argument('numbers', type=float, nargs='+', help='at least two finite numbers')
+    args = parser.parse_args()
+    try:
+        result = quartiles(args.numbers)
+    except ValueError as exc:
+        parser.error(str(exc))
+    for number, value in enumerate(result, 1):
+        print(f'Q{number}: {value}')
 
-num = sorted(list(map(int, str.rsplit(input(), " "))))
-midpoint = int(n)//2
 
-print(int(s.median(num[:midpoint])))
-print(int(s.median(num)))
-print(int(s.median(num[-midpoint:])))
+if __name__ == '__main__':
+    main()
